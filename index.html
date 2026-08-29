@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  body { margin:0; overflow:hidden; }
+  .node {
+    position:absolute;
+    padding:10px 20px;
+    background:#56d10e;
+    border:1px solid #111111;
+    border-radius:8px;
+    cursor:move;
+    user-select:none;
+  }
+  svg { position:absolute; top:0; left:0; width:100%; height:100%; }
+</style>
+</head>
+<body>
+
+<svg id="lines"></svg>
+
+<div class="node" id="node1" style="top:100px; left:100px;">親ノード</div>
+<div class="node" id="node2" style="top:250px; left:300px;">子ノード</div>
+
+<script>
+function connect(nodeA, nodeB) {
+  const svg = document.getElementById("lines");
+  svg.innerHTML = "";
+
+  const a = nodeA.getBoundingClientRect();
+  const b = nodeB.getBoundingClientRect();
+
+  const x1 = a.left + a.width/2;
+  const y1 = a.top + a.height/2;
+  const x2 = b.left + b.width/2;
+  const y2 = b.top + b.height/2;
+
+  const line = `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"
+                stroke="black" stroke-width="2"/>`;
+  svg.innerHTML = line;
+}
+
+function makeDraggable(el) {
+  let offsetX, offsetY;
+
+  // マウス対応
+  el.addEventListener("mousedown", startDrag);
+  // スマホ対応
+  el.addEventListener("touchstart", startDrag);
+
+  function startDrag(e) {
+    e.preventDefault();
+
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+    offsetX = clientX - el.offsetLeft;
+    offsetY = clientY - el.offsetTop;
+
+    document.addEventListener("mousemove", move);
+    document.addEventListener("mouseup", endDrag);
+
+    document.addEventListener("touchmove", move);
+    document.addEventListener("touchend", endDrag);
+  }
+
+  function move(e) {
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+    el.style.left = (clientX - offsetX) + "px";
+    el.style.top  = (clientY - offsetY) + "px";
+
+    connect(node1, node2);
+  }
+
+  function endDrag() {
+    document.removeEventListener("mousemove", move);
+    document.removeEventListener("mouseup", endDrag);
+
+    document.removeEventListener("touchmove", move);
+    document.removeEventListener("touchend", endDrag);
+  }
+}
+
+const node1 = document.getElementById("node1");
+const node2 = document.getElementById("node2");
+
+makeDraggable(node1);
+makeDraggable(node2);
+
+connect(node1, node2);
+</script>
+
+</body>
+</html>
