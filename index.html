@@ -14,9 +14,21 @@
     user-select:none;
   }
   svg { position:absolute; top:0; left:0; width:100%; height:100%; }
+
+  #controls {
+    position:fixed;
+    top:10px;
+    left:10px;
+    z-index:1000;
+  }
 </style>
 </head>
 <body>
+
+<div id="controls">
+  <button id="addParent">親ノード追加</button>
+  <button id="addChild">子ノード追加</button>
+</div>
 
 <svg id="lines"></svg>
 
@@ -24,29 +36,35 @@
 <div class="node" id="node2" style="top:250px; left:300px;">子ノード</div>
 
 <script>
-function connect(nodeA, nodeB) {
+let parentNodes = [document.getElementById("node1")];
+let childNodes  = [document.getElementById("node2")];
+
+function connectAll() {
   const svg = document.getElementById("lines");
   svg.innerHTML = "";
 
-  const a = nodeA.getBoundingClientRect();
-  const b = nodeB.getBoundingClientRect();
+  parentNodes.forEach((p, i) => {
+    const c = childNodes[i];
+    if (!c) return;
 
-  const x1 = a.left + a.width/2;
-  const y1 = a.top + a.height/2;
-  const x2 = b.left + b.width/2;
-  const y2 = b.top + b.height/2;
+    const a = p.getBoundingClientRect();
+    const b = c.getBoundingClientRect();
 
-  const line = `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"
-                stroke="black" stroke-width="2"/>`;
-  svg.innerHTML = line;
+    const x1 = a.left + a.width/2;
+    const y1 = a.top + a.height/2;
+    const x2 = b.left + b.width/2;
+    const y2 = b.top + b.height/2;
+
+    const line = `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"
+                  stroke="black" stroke-width="2"/>`;
+    svg.innerHTML += line;
+  });
 }
 
 function makeDraggable(el) {
   let offsetX, offsetY;
 
-  // マウス対応
   el.addEventListener("mousedown", startDrag);
-  // スマホ対応
   el.addEventListener("touchstart", startDrag);
 
   function startDrag(e) {
@@ -72,7 +90,7 @@ function makeDraggable(el) {
     el.style.left = (clientX - offsetX) + "px";
     el.style.top  = (clientY - offsetY) + "px";
 
-    connect(node1, node2);
+    connectAll();
   }
 
   function endDrag() {
@@ -84,14 +102,47 @@ function makeDraggable(el) {
   }
 }
 
-const node1 = document.getElementById("node1");
-const node2 = document.getElementById("node2");
+makeDraggable(parentNodes[0]);
+makeDraggable(childNodes[0]);
+connectAll();
 
-makeDraggable(node1);
-makeDraggable(node2);
+// ------------------------------
+// 親ノード追加
+// ------------------------------
+document.getElementById("addParent").onclick = () => {
+  const id = "parent" + (parentNodes.length + 1);
+  const div = document.createElement("div");
+  div.className = "node";
+  div.id = id;
+  div.style.top = (120 + parentNodes.length * 60) + "px";
+  div.style.left = "100px";
+  div.textContent = "親ノード " + parentNodes.length;
 
-connect(node1, node2);
+  document.body.appendChild(div);
+  parentNodes.push(div);
+  makeDraggable(div);
+  connectAll();
+};
+
+// ------------------------------
+// 子ノード追加
+// ------------------------------
+document.getElementById("addChild").onclick = () => {
+  const id = "child" + (childNodes.length + 1);
+  const div = document.createElement("div");
+  div.className = "node";
+  div.id = id;
+  div.style.top = (270 + childNodes.length * 60) + "px";
+  div.style.left = "300px";
+  div.textContent = "子ノード " + childNodes.length;
+
+  document.body.appendChild(div);
+  childNodes.push(div);
+  makeDraggable(div);
+  connectAll();
+};
 </script>
 
 </body>
 </html>
+
